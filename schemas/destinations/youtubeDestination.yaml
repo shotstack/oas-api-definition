@@ -1,7 +1,6 @@
     YoutubeDestination:
       description: >-
-        Send videos to [YouTube](https://shotstack.io/docs/guide/serving-assets/destinations/youtube/). YouTube is in
-        beta and is enabled on request. Connect your YouTube channel in the
+        Send videos to YouTube. YouTube is in beta and is enabled on request. Connect your YouTube channel in the
         [dashboard](https://app.shotstack.io/integrations), not in the request.
       properties:
         provider:
