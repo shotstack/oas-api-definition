@@ -1,3 +1,10 @@
+# [1.28.0](https://github.com/shotstack/oas-api-definition/compare/v1.27.0...v1.28.0) (2026-12-01)
+
+
+### Features
+
+* add YouTube destination ([07e42b5](https://github.com/shotstack/oas-api-definition/commit/07e42b540a05c2c511d487f382cc73e94a643ceb))
+
 # [1.27.0](https://github.com/shotstack/oas-api-definition/compare/v1.26.0...v1.27.0) (2026-11-19)
 
 
