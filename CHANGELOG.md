@@ -1,3 +1,10 @@
+## [1.28.1](https://github.com/shotstack/oas-api-definition/compare/v1.28.0...v1.28.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* drop the YouTube destination's guide link ([#180](https://github.com/shotstack/oas-api-definition/issues/180)) ([2c0cc76](https://github.com/shotstack/oas-api-definition/commit/2c0cc76c8022d24e61fa6b28dae4302847578354))
+
 # [1.28.0](https://github.com/shotstack/oas-api-definition/compare/v1.27.0...v1.28.0) (2026-12-01)
 
 
