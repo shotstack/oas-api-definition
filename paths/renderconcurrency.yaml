@@ -1,6 +1,6 @@
     get:
       description: |
-        Get the current render concurrency counts and account limits.
+        Get the current render concurrency counts and account limits. Requests over the concurrency limit are queued in first-in-first-out order. The `queueLimit` field is not enforced and is always null.
 
         **Base URL:** <a href="#">https://api.shotstack.io/edit/{version}</a>
       summary: Get Render Concurrency

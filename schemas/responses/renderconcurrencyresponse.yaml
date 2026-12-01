@@ -23,7 +23,8 @@
             queueLimit:
               type: integer
               nullable: true
-              example: 12
+              description: Not enforced. Always null.
+              example: null
             enforced:
               type: boolean
               example: true

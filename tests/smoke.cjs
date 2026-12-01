@@ -114,6 +114,18 @@ async function run() {
     assert.deepStrictEqual(zodCjs.getRenderConcurrencyResponse.parse(response), response);
   });
 
+  check("Render requests queue when the concurrency limit is reached", () => {
+    const api = JSON.parse(fs.readFileSync(path.join(distDir, "api.bundled.json"), "utf8"));
+    for (const endpoint of ["/render", "/templates/render"]) {
+      assert.strictEqual(api.paths[endpoint].post.responses["429"], undefined);
+      assert.ok(api.paths[endpoint].post.responses["201"]);
+      assert.ok(api.paths[endpoint].post.responses["503"]);
+    }
+    const queueLimit = api.paths["/render/concurrency"].get.responses["200"].content["application/json"].schema.properties.response.properties.queueLimit;
+    assert.strictEqual(queueLimit.nullable, true);
+    assert.match(queueLimit.description, /always null/i);
+  });
+
   check("Generation quotes replace catalogue pricing", () => {
     const body = { asset: { type: "image", model: "gpt-image-2.5-sunburst-edit", prompt: "Change colour", options: { imageUrls: ["https://example.com/source.png"] } }, length: 5 };
     assert.deepStrictEqual(zodCjs.postGenerateQuoteRequest.parse({ body }).body, body);

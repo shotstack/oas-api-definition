@@ -6,18 +6,6 @@
             application/json:
               schema:
                 $ref: "../schemas/responses/queuedresponse.yaml#/QueuedResponse"
-        "429":
-          description: The render queue has reached the account limit.
-          headers:
-            Retry-After:
-              description: Seconds to wait before retrying the request.
-              schema:
-                type: string
-                example: "5"
-          content:
-            application/json:
-              schema:
-                $ref: "../schemas/responses/rendererrorresponse.yaml#/RenderQueueLimitResponse"
         "503":
           description: The render queue is temporarily busy. Retry the request.
           content:
@@ -33,6 +21,8 @@
         3. **Preprocessing**: Video assets are automatically processed to fix compatibility issues
         4. **Rendering**: The timeline is rendered using the processed assets
         5. **Output**: The final media file is generated and stored
+
+        When the account concurrency limit is reached, the render request is accepted and queued in first-in-first-out order.
 
         **Video Preprocessing:**
         Video assets undergo automatic preprocessing to ensure compatibility. You can force 
