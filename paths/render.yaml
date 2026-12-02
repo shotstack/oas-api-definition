@@ -7,7 +7,7 @@
               schema:
                 $ref: "../schemas/responses/queuedresponse.yaml#/QueuedResponse"
         "503":
-          description: The render queue is temporarily busy. Retry the request.
+          description: The render service is temporarily unavailable. Retry the request.
           content:
             application/json:
               schema:

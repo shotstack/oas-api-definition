@@ -16,6 +16,11 @@
           description: Account information is temporarily unavailable.
           content:
             application/json:
+              example:
+                success: false
+                message: Service Unavailable
+                response:
+                  error: Failed to load account information
               schema:
                 $ref: "../schemas/responses/rendererrorresponse.yaml#/RenderUnavailableResponse"
       security:
