@@ -9,8 +9,8 @@
 
 
         By default files rendered by the Edit API are sent to the Shotstack hosting destination. Set **exclude** to
-        **true** to opt out. Ingest files are stored by the Ingest API and are sent to a destination only when the
-        request lists one.
+        **true** to opt out. Ingest files stay in Ingest storage and are copied only to the destinations listed in the
+        request.
       discriminator:
         propertyName: destinations
       anyOf:
