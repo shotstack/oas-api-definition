@@ -12,7 +12,10 @@
         exclude:
           description: >-
             Set to `true` to [opt-out](https://shotstack.io/docs/guide/serving-assets/self-host/) from the Shotstack
-            hosting and CDN service. By default files are hosted and stay until you delete them. If you opt out, the
+            hosting and CDN service. Files hosted by Shotstack are subject to your plan's storage and bandwidth
+            allowances. CDN access can be suspended seven days after a delivered notice when an account remains over
+            its allowance, and non-paying accounts that remain over their allowance can have hosted files deleted. If
+            you opt out, the
             file is not hosted and must be downloaded from the render status `url` within 24 hours of rendering.
           type: boolean
           example: false

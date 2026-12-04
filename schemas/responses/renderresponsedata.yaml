@@ -54,8 +54,12 @@
           description: >-
             A temporary download link to the final asset. This will only be available if status is done. By default all
             assets are also copied to the [Shotstack hosting and CDN](https://shotstack.io/docs/guide/serving-assets/hosting/)
-            destination, where they stay until you delete them. Serve the asset to your users from its CDN URL,
-            `https://cdn.shotstack.io/au/{version}/{owner}/{id}.{format}`, not from this link, which expires after 24 hours.
+            destination, subject to your plan's storage and bandwidth allowances. CDN access can be suspended seven
+            days after a delivered notice when an account remains over its allowance, and non-paying accounts that
+            remain over their allowance can have hosted files deleted. A suspended request returns a CDN HTTP 403
+            response whose body has `code` set to `ERR_ACCESS_SUSPENDED`. Serve the asset to your users from
+            `https://cdn.shotstack.io/au/{version}/{owner}/{id}.{format}`, not from this link, which expires after 24
+            hours.
           type: string
           example: https://shotstack-api-v1-output.s3-ap-southeast-2.amazonaws.com/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
         poster:
