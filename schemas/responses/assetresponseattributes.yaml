@@ -28,7 +28,11 @@
           type: string
           example: 2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
         url:
-          description: The asset file name.
+          description: >-
+            The CDN URL for the hosted asset. Hosted assets are subject to your plan's storage and bandwidth
+            allowances. CDN access can be suspended when an account is over its allowance, and non-paying accounts
+            that remain over their allowance can have files deleted. Suspended CDN requests return HTTP 403 with the
+            `ERR_ACCESS_SUSPENDED` error code.
           type: string
           example: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
         status:

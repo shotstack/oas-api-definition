@@ -26,9 +26,11 @@
             - overwritten
         url:
           description: >-
-            The URL of the rendition file hosted by Shotstack. The file at the URL can be used by the Edit API. Source
-            file URL's consist of a base URL (AWS bucket), owner id, source id and a file name with the rendition id and
-            extension.
+            The URL of the rendition file hosted by Shotstack. Hosted rendition files are subject to your plan's
+            storage and bandwidth allowances. CDN access can be suspended when an account is over its allowance, and
+            non-paying accounts that remain over their allowance can have hosted files deleted. The file can be used by
+            the Edit API. Rendition URLs consist of a base URL, owner id, source id and a file name with the rendition
+            id and extension.
           type: string
           example: https://shotstack-ingest-api-v1-sources.s3.ap-southeast-2.amazonaws.com/5ca6hu7s9k/zzytey4v-32km-kq1z-aftr-3kcuqi0brad2/zzyaqh5d-0jjq-va0n-aajo-3zwlje2q3uqd.mp4
         executionTime:
