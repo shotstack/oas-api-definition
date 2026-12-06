@@ -8,11 +8,12 @@
                 success: true
                 message: OK
                 response:
-                  status: rendering
+                  status: done
                   id: 2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7
                   owner: 5ca6hu7s9k
                   url: >-
                     https://shotstack-api-v1-output.s3-ap-southeast-2.amazonaws.com/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
+                  cdnUrl: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
                   data:
                     timeline:
                       background: '#000000'
