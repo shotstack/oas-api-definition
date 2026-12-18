@@ -19,21 +19,7 @@ if [ "${LANGUAGE}" = "node" ] || [ "${LANGUAGE}" = "typescript" ]; then
   [ -f ${GENERATED_DIR}/src/index.ts ] && cp ${GENERATED_DIR}/src/index.ts src/index.ts
   # Always overwrite tsconfig with the generated one (hey-api needs specific settings)
   [ -f ${GENERATED_DIR}/tsconfig.json ] && cp ${GENERATED_DIR}/tsconfig.json tsconfig.json
-  if [ -f ${GENERATED_DIR}/package.json ]; then
-    node -e "
-      const pkg = JSON.parse(require('fs').readFileSync('package.json', 'utf-8'));
-      const gen = JSON.parse(require('fs').readFileSync(process.env.GENERATED_DIR + '/package.json', 'utf-8'));
-      pkg.version = gen.version;
-      // Ensure modern TypeScript for hey-api generated code
-      if (!pkg.devDependencies) pkg.devDependencies = {};
-      pkg.devDependencies.typescript = '^5.7.0';
-      // Remove outdated deps from old openapi-generator SDK
-      delete pkg.dependencies?.['es6-promise'];
-      delete pkg.dependencies?.['url-parse'];
-      delete pkg.devDependencies?.['@types/url-parse'];
-      require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-    "
-  fi
+  cp ${GENERATED_DIR}/package.json package.json
 elif [ "${LANGUAGE}" = "php" ]; then
   rm -rf src/Api/ src/Model/ src/ApiException.php src/Configuration.php src/HeaderSelector.php src/ObjectSerializer.php
   cp -r ${GENERATED_DIR}/src/* src/
