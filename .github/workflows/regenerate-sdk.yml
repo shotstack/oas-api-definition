@@ -81,13 +81,6 @@ jobs:
         if: inputs.language != 'node' && inputs.language != 'typescript'
         run: |
           npm install -g @openapitools/openapi-generator-cli
-          # Set generator version based on language
-          # Python uses v5.4.0 due to oneOf/anyOf discriminator bugs in v7.x
-          if [ "${{ inputs.language }}" = "python" ]; then
-            npx @openapitools/openapi-generator-cli version-manager set 5.4.0
-          else
-            npx @openapitools/openapi-generator-cli version-manager set 7.4.0
-          fi
 
       - name: Setup PHP
         if: inputs.language == 'php'
@@ -100,6 +93,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Setup uv
+        if: inputs.language == 'python'
+        uses: astral-sh/setup-uv@v6
 
       - name: Setup Ruby
         if: inputs.language == 'ruby'
