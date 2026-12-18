@@ -129,6 +129,7 @@ jobs:
         run: rm -rf _oas
 
       - name: Create Pull Request
+        id: cpr
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.PR_TOKEN }}
@@ -152,3 +153,22 @@ jobs:
           labels: automated,sdk-regeneration
           commit-message: "chore: regenerate SDK from @shotstack/schemas v${{ inputs.oas-version }}"
           delete-branch: true
+
+      - name: Close superseded regeneration PRs
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.PR_TOKEN }}
+          PR: ${{ steps.cpr.outputs.pull-request-number }}
+        run: |
+          gh pr list --repo "${GITHUB_REPOSITORY}" --state open --limit 500 --json number,headRefName \
+            --jq ".[] | select((.headRefName | startswith(\"auto/oas-v\")) and .number != ${PR}) | .number" |
+            while read -r n; do
+              gh pr close "${n}" --repo "${GITHUB_REPOSITORY}" --delete-branch --comment "Superseded by #${PR}"
+            done
+
+      # Merged with PR_TOKEN, not GITHUB_TOKEN, so the push to main starts the SDK repo's publish workflow.
+      - name: Merge the regenerated SDK
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.PR_TOKEN }}
+        run: gh pr merge "${{ steps.cpr.outputs.pull-request-number }}" --repo "${GITHUB_REPOSITORY}" --squash --delete-branch
