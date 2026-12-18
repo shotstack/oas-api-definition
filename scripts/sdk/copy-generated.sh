@@ -44,7 +44,8 @@ elif [ "${LANGUAGE}" = "python" ]; then
   cp ${GENERATED_DIR}/setup.py ${GENERATED_DIR}/requirements.txt .
   [ -f ${GENERATED_DIR}/setup.cfg ] && cp ${GENERATED_DIR}/setup.cfg setup.cfg
 elif [ "${LANGUAGE}" = "ruby" ]; then
-  rm -rf lib/shotstack/api/ lib/shotstack/models/
-  cp -r ${GENERATED_DIR}/lib/shotstack/* lib/shotstack/
+  rm -rf lib/
+  cp -r ${GENERATED_DIR}/lib lib
+  cp ${GENERATED_DIR}/shotstack.gemspec shotstack.gemspec
 fi
 echo "Copy complete for ${LANGUAGE}"

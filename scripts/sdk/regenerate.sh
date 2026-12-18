@@ -18,11 +18,11 @@ trap 'rm -rf "${WORK_DIR}"' EXIT
 
 (cd "${OAS_ROOT}" && bash scripts/sdk/bundle-spec.sh "${WORK_DIR}/spec.json")
 
-# The generators run from the SDK checkout: generate-python.sh pins its
-# generator version in the working directory's openapitools.json.
-(cd "${SDK_DIR}" && bash "${SCRIPT_DIR}/generate-${LANGUAGE}.sh" "${WORK_DIR}/spec.json" "${WORK_DIR}/generated" "${SDK_VERSION}")
+bash "${SCRIPT_DIR}/generate-${LANGUAGE}.sh" "${WORK_DIR}/spec.json" "${WORK_DIR}/generated" "${SDK_VERSION}"
 
 bash "${SCRIPT_DIR}/copy-generated.sh" "${LANGUAGE}" "${WORK_DIR}/generated" "${SDK_DIR}"
+# Before the checks: they compare the built package's version against it.
+echo "${OAS_VERSION}" > "${SDK_DIR}/.oas-version"
 
 if [ -f "${SDK_DIR}/scripts/post-generate.sh" ]; then
   (cd "${SDK_DIR}" && bash scripts/post-generate.sh)
@@ -30,5 +30,3 @@ fi
 
 bash "${SCRIPT_DIR}/smoke-test.sh" "${LANGUAGE}" "${SDK_DIR}"
 node "${SCRIPT_DIR}/conformance-check.mjs" "${WORK_DIR}/spec.json" "${LANGUAGE}" "${SDK_DIR}"
-
-echo "${OAS_VERSION}" > "${SDK_DIR}/.oas-version"
