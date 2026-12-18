@@ -4,8 +4,7 @@ set -euo pipefail
 # Generate Node/TypeScript SDK using @hey-api/openapi-ts
 # Usage: generate-node.sh <spec-file> <output-dir> <version>
 #
-# This uses hey-api instead of openapi-generator to produce modern TypeScript
-# with Zod validation, fetch-based HTTP, and tree-shakeable exports.
+# Uses hey-api: fetch-based HTTP and tree-shakeable exports, compiled to ESM.
 
 SPEC_FILE="${1:?Usage: generate-node.sh <spec-file> <output-dir> <version>}"
 OUTPUT_DIR="${2:?Usage: generate-node.sh <spec-file> <output-dir> <version>}"
@@ -18,15 +17,12 @@ echo "Generating Node/TypeScript SDK v${VERSION}..."
 
 mkdir -p "${OUTPUT_DIR}/src/generated"
 
-# hey-api resolves $ref from the spec's directory, so we pass the absolute path
-# to the YAML source. The bundled JSON has unresolved example $refs that hey-api
-# tries to follow, so we use the original YAML instead.
+# The bundled spec: from the YAML sources, hey-api reads the asset discriminator
+# mapping and the oneOf refs as different schemas and types every asset as never.
 # Run npx from the OAS root so it finds the locally-installed hey-api package.
 cd "${OAS_ROOT}"
-npx @hey-api/openapi-ts \
-  --input "${OAS_ROOT}/api.oas3.yaml" \
-  --output "${OUTPUT_DIR}/src/generated" \
-  --plugins @hey-api/typescript @hey-api/sdk
+SDK_SPEC="${SPEC_FILE}" SDK_OUTPUT="${OUTPUT_DIR}/src/generated" \
+  npx @hey-api/openapi-ts --file "${SCRIPT_DIR}/openapi-ts.sdk.config.mjs"
 cd -
 
 # Write package.json for the generated SDK
@@ -42,11 +38,14 @@ cat > "${OUTPUT_DIR}/package.json" << EOF
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "default": "./dist/index.js"
     }
   },
   "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -56,8 +55,8 @@ cat > "${OUTPUT_DIR}/package.json" << EOF
   "engines": {
     "node": ">=18"
   },
-  "dependencies": {
-    "zod": "^4.0.0"
+  "devDependencies": {
+    "typescript": "^5.7.0"
   }
 }
 EOF
@@ -67,8 +66,8 @@ cat > "${OUTPUT_DIR}/tsconfig.json" << EOF
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "declaration": true,
     "outDir": "./dist",
     "rootDir": "./src",
@@ -82,8 +81,9 @@ EOF
 
 # Write index.ts that re-exports everything
 cat > "${OUTPUT_DIR}/src/index.ts" << 'EOF'
-export * from './generated/types.gen';
-export * from './generated/sdk.gen';
+export * from './generated/types.gen.js';
+export * from './generated/sdk.gen.js';
+export { client } from './generated/client.gen.js';
 EOF
 
 echo "Node/TypeScript SDK generated at ${OUTPUT_DIR}"

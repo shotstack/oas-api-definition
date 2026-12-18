@@ -23,8 +23,45 @@ case "${LANGUAGE}" in
     npm install --ignore-scripts 2>/dev/null || true
     # Use npx -p typescript to ensure we get the real TypeScript compiler, not the 'tsc' npm package
     npx -p typescript tsc --noEmit --skipLibCheck
-    echo "→ Import check..."
-    npx -p tsx tsx -e "import * as sdk from './src/index'; console.log('Exports:', Object.keys(sdk).length)"
+    echo "→ Install check (packed tarball, empty project)..."
+    tmp="$(mktemp -d)"
+    # prepack builds dist/, which the SDK repo doesn't ignore: remove it so it isn't committed.
+    (cd "${SDK_DIR}" && npm install --no-audit --no-fund -q && npm pack -q --pack-destination "${tmp}" && rm -rf dist)
+    cd "${tmp}"
+    npm init -y -q >/dev/null
+    npm install --no-audit --no-fund -q "./shotstack-sdk-$(cat "${SDK_DIR}/.oas-version").tgz" typescript@5
+    # A request against a local server: the key header and the edit body must arrive intact.
+    node --input-type=module -e '
+import http from "node:http";
+import { client, postRender } from "shotstack-sdk";
+const seen = await new Promise((resolve) => {
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ success: true, message: "Created", response: { id: "x" } }));
+      server.close();
+      resolve({ key: req.headers["x-api-key"], body: JSON.parse(body) });
+    });
+  });
+  server.listen(0, async () => {
+    client.setConfig({ baseUrl: `http://127.0.0.1:${server.address().port}`, headers: { "x-api-key": "k" } });
+    await postRender({ body: { timeline: { tracks: [{ clips: [{ asset: { type: "video", src: "https://example.com/a.mp4" }, start: 0, length: 5 }] }] }, output: { format: "mp4", resolution: "sd" } } });
+  });
+});
+if (seen.key !== "k" || seen.body.timeline.tracks[0].clips[0].asset.type !== "video") {
+  console.error("Request did not arrive intact:", JSON.stringify(seen));
+  process.exit(1);
+}
+console.log("Request:", JSON.stringify(seen.body));'
+    # CommonJS consumers load ESM through require() from Node 22.
+    if [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]; then
+      node -e 'require("shotstack-sdk")'
+    fi
+    printf '%s\n' 'import type { Edit } from "shotstack-sdk";' 'const e: Edit = { timeline: { tracks: [{ clips: [{ asset: { type: "video", src: "https://example.com/a.mp4", trim: 3 }, start: 0, length: 5 }] }] }, output: { format: "mp4" } };' 'export default e;' > c.ts
+    npx -q tsc --noEmit --strict --module nodenext --moduleResolution nodenext c.ts
+    rm -rf "${tmp}"
     echo "✓ Node/TypeScript smoke tests passed"
     ;;
 
