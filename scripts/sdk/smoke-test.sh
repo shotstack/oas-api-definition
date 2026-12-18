@@ -7,6 +7,12 @@ set -euo pipefail
 
 LANGUAGE="${1:?Usage: smoke-test.sh <language> <sdk-dir>}"
 SDK_DIR="${2:?Usage: smoke-test.sh <language> <sdk-dir>}"
+SDK_DIR="$(cd "${SDK_DIR}" && pwd)"
+
+# A GET /render/{id} response from the spec's examples. Its edit holds several
+# asset types, so deserialising it exercises the asset unions.
+RENDER_FIXTURE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/render-response.json"
+export RENDER_FIXTURE
 
 echo "Running smoke tests for ${LANGUAGE} SDK at ${SDK_DIR}..."
 
@@ -39,13 +45,49 @@ case "${LANGUAGE}" in
       echo "✗ ${php_errors} PHP syntax errors found"
       exit 1
     fi
-    echo "→ Import check..."
-    cd "${SDK_DIR}"
-    if [ -f "composer.json" ]; then
-      composer install --no-interaction --quiet 2>/dev/null || true
-      php -r "require_once 'vendor/autoload.php'; new \Shotstack\Client\Configuration();" 2>/dev/null || \
-        echo "  (Skipping autoload check — composer deps may not be available)"
+    if grep -q '"version"' "${SDK_DIR}/composer.json"; then
+      echo "✗ composer.json must not set a version: Packagist takes it from the tag"
+      exit 1
     fi
+    echo "→ Install check (Composer path repository, empty project)..."
+    tmp="$(mktemp -d)"
+    cd "${tmp}"
+    composer init --no-interaction --quiet --name=smoke/php
+    composer config repositories.sdk path "${SDK_DIR}"
+    composer require --no-interaction --quiet "shotstack/shotstack-sdk-php:*@dev"
+    cat > check.php <<'PHP'
+<?php
+require 'vendor/autoload.php';
+
+use Shotstack\Client\Model\{Clip, Edit, Output, RenderResponse, Timeline, Track, VideoAsset};
+use Shotstack\Client\ObjectSerializer;
+
+$clip = new Clip(['asset' => new VideoAsset(['type' => 'video', 'src' => 'https://example.com/a.mp4']), 'start' => 0, 'length' => 5]);
+$edit = new Edit([
+    'timeline' => new Timeline(['tracks' => [new Track(['clips' => [$clip]])]]),
+    'output' => new Output(['format' => 'mp4', 'resolution' => 'sd']),
+]);
+$json = json_encode(ObjectSerializer::sanitizeForSerialization($edit));
+if (strpos($json, '"type":"video"') === false) {
+    fwrite(STDERR, "Edit serialised without its asset type: $json\n");
+    exit(1);
+}
+
+$render = ObjectSerializer::deserialize(json_decode(file_get_contents(getenv('RENDER_FIXTURE'))), RenderResponse::class);
+if ($render->getResponse()->getId() !== '2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7') {
+    fwrite(STDERR, "Render response did not deserialise\n");
+    exit(1);
+}
+$tracks = $render->getResponse()->getData()->getTimeline()->getTracks();
+$timings = [$tracks[0]->getClips()[0]->getLength(), $tracks[1]->getClips()[1]->getStart(), $tracks[2]->getClips()[0]->getLength()];
+if ($timings !== [4, 11.5, 'end']) {
+    fwrite(STDERR, "Clip timings lost: " . json_encode(ObjectSerializer::sanitizeForSerialization($timings)) . "\n");
+    exit(1);
+}
+echo "Edit: $json\n";
+PHP
+    php check.php
+    rm -rf "${tmp}"
     echo "✓ PHP smoke tests passed"
     ;;
 
