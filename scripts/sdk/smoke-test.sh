@@ -17,7 +17,7 @@ export RENDER_FIXTURE
 echo "Running smoke tests for ${LANGUAGE} SDK at ${SDK_DIR}..."
 
 case "${LANGUAGE}" in
-  node|typescript)
+  node)
     echo "→ TypeScript type-check..."
     cd "${SDK_DIR}"
     npm install --ignore-scripts 2>/dev/null || true
@@ -62,7 +62,7 @@ console.log("Request:", JSON.stringify(seen.body));'
     printf '%s\n' 'import type { Edit } from "shotstack-sdk";' 'const e: Edit = { timeline: { tracks: [{ clips: [{ asset: { type: "video", src: "https://example.com/a.mp4", trim: 3 }, start: 0, length: 5 }] }] }, output: { format: "mp4" } };' 'export default e;' > c.ts
     npx -q tsc --noEmit --strict --module nodenext --moduleResolution nodenext c.ts
     rm -rf "${tmp}"
-    echo "✓ Node/TypeScript smoke tests passed"
+    echo "✓ Node smoke tests passed"
     ;;
 
   php)

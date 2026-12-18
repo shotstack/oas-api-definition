@@ -10,7 +10,7 @@ SDK_DIR="${3:?Usage: copy-generated.sh <language> <generated-dir> <sdk-dir>}"
 export GENERATED_DIR
 
 cd "${SDK_DIR}"
-if [ "${LANGUAGE}" = "node" ] || [ "${LANGUAGE}" = "typescript" ]; then
+if [ "${LANGUAGE}" = "node" ]; then
   # Remove old generated code (both new hey-api and old openapi-generator output)
   rm -rf src/generated/ src/api/ src/model/ dist/
   rm -f src/*.js src/ApiClient.js

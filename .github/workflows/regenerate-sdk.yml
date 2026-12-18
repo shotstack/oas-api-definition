@@ -64,21 +64,21 @@ jobs:
           pnpm install --frozen-lockfile
 
       - name: Setup Java (for openapi-generator)
-        if: inputs.language != 'node' && inputs.language != 'typescript'
+        if: inputs.language != 'node'
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Cache openapi-generator
-        if: inputs.language != 'node' && inputs.language != 'typescript'
+        if: inputs.language != 'node'
         uses: actions/cache@v4
         with:
           path: ~/.openapi-generator
           key: openapi-generator-${{ inputs.language == 'python' && '5.4.0' || '7.4.0' }}
 
       - name: Install openapi-generator-cli
-        if: inputs.language != 'node' && inputs.language != 'typescript'
+        if: inputs.language != 'node'
         run: |
           npm install -g @openapitools/openapi-generator-cli
 
