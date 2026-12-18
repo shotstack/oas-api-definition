@@ -58,11 +58,10 @@ jobs:
           version: 9
           run_install: false
 
-      - name: Install OAS dependencies & bundle spec
+      - name: Install OAS dependencies
         run: |
           cd _oas
           pnpm install --frozen-lockfile
-          bash scripts/sdk/bundle-spec.sh "${{ github.workspace }}/_spec.json"
 
       - name: Setup Java (for openapi-generator)
         if: inputs.language != 'node' && inputs.language != 'typescript'
@@ -119,97 +118,18 @@ jobs:
           fi
           echo "sdk_version=${VERSION}" >> $GITHUB_OUTPUT
 
-      - name: Generate SDK
+      - name: Regenerate and check SDK
         run: |
-          bash _oas/scripts/sdk/generate-${{ inputs.language }}.sh \
-            "${{ github.workspace }}/_spec.json" \
-            "${{ github.workspace }}/_generated" \
-            "${{ steps.version.outputs.sdk_version }}"
-
-      - name: Debug generated output
-        run: |
-          echo "Generated output structure:"
-          ls -la _generated/ 2>/dev/null || echo "ERROR: _generated/ does not exist!"
-          if [ "${{ inputs.language }}" = "node" ] || [ "${{ inputs.language }}" = "typescript" ]; then
-            ls -la _generated/src/generated/ 2>/dev/null || echo "ERROR: _generated/src/generated/ missing!"
-          elif [ "${{ inputs.language }}" = "php" ]; then
-            ls -la _generated/src/ 2>/dev/null || echo "ERROR: _generated/src/ missing!"
-          elif [ "${{ inputs.language }}" = "python" ]; then
-            ls -la _generated/shotstack_sdk/ 2>/dev/null || echo "ERROR: _generated/shotstack_sdk/ missing!"
-          elif [ "${{ inputs.language }}" = "ruby" ]; then
-            ls -la _generated/lib/shotstack/ 2>/dev/null || echo "ERROR: _generated/lib/shotstack/ missing!"
-          fi
-
-      - name: Copy generated files to SDK repo
-        run: |
-          set -e
-          if [ "${{ inputs.language }}" = "node" ] || [ "${{ inputs.language }}" = "typescript" ]; then
-            # Remove old generated code (both new hey-api and old openapi-generator output)
-            rm -rf src/generated/ src/api/ src/model/ dist/
-            rm -f src/*.js src/ApiClient.js
-            mkdir -p src/generated/
-            cp -r _generated/src/generated/* src/generated/
-            [ -f _generated/src/index.ts ] && cp _generated/src/index.ts src/index.ts
-            # Always overwrite tsconfig with the generated one (hey-api needs specific settings)
-            [ -f _generated/tsconfig.json ] && cp _generated/tsconfig.json tsconfig.json
-            if [ -f _generated/package.json ]; then
-              node -e "
-                const pkg = JSON.parse(require('fs').readFileSync('package.json', 'utf-8'));
-                const gen = JSON.parse(require('fs').readFileSync('_generated/package.json', 'utf-8'));
-                pkg.version = gen.version;
-                // Ensure modern TypeScript for hey-api generated code
-                if (!pkg.devDependencies) pkg.devDependencies = {};
-                pkg.devDependencies.typescript = '^5.7.0';
-                // Remove outdated deps from old openapi-generator SDK
-                delete pkg.dependencies?.['es6-promise'];
-                delete pkg.dependencies?.['url-parse'];
-                delete pkg.devDependencies?.['@types/url-parse'];
-                require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-              "
-            fi
-          elif [ "${{ inputs.language }}" = "php" ]; then
-            rm -rf src/Api/ src/Model/ src/ApiException.php src/Configuration.php src/HeaderSelector.php src/ObjectSerializer.php
-            cp -r _generated/src/* src/
-          elif [ "${{ inputs.language }}" = "python" ]; then
-            rm -rf shotstack_sdk/api/ shotstack_sdk/model/ shotstack_sdk/models/
-            cp -r _generated/shotstack_sdk/* shotstack_sdk/
-            # Generator v5.4.0 outputs to models/ but SDK expects model/
-            if [ -d shotstack_sdk/models ] && [ ! -d shotstack_sdk/model ]; then
-              mv shotstack_sdk/models shotstack_sdk/model
-              mkdir -p shotstack_sdk/models
-              echo "from shotstack_sdk.model import *" > shotstack_sdk/models/__init__.py
-            fi
-          elif [ "${{ inputs.language }}" = "ruby" ]; then
-            rm -rf lib/shotstack/api/ lib/shotstack/models/
-            cp -r _generated/lib/shotstack/* lib/shotstack/
-          fi
-          echo "Copy complete for ${{ inputs.language }}"
-
-      - name: Run post-generate script
-        if: hashFiles('scripts/post-generate.sh') != ''
-        run: bash scripts/post-generate.sh
-
-      # ---------- Test ----------
-
-      - name: Smoke test
-        run: bash _oas/scripts/sdk/smoke-test.sh "${{ inputs.language }}" "${{ github.workspace }}"
-
-      - name: Conformance check
-        run: |
-          node _oas/scripts/sdk/conformance-check.mjs \
-            "${{ github.workspace }}/_spec.json" \
+          bash _oas/scripts/sdk/regenerate.sh \
             "${{ inputs.language }}" \
-            "${{ github.workspace }}"
-
-      # ---------- Version tracking ----------
-
-      - name: Write .oas-version
-        run: echo "${{ inputs.oas-version }}" > .oas-version
+            "${{ github.workspace }}" \
+            "${{ inputs.oas-version }}" \
+            "${{ steps.version.outputs.sdk_version }}"
 
       # ---------- Create PR ----------
 
       - name: Clean up temporary files
-        run: rm -rf _oas _generated _spec.json
+        run: rm -rf _oas
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
