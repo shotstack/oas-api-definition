@@ -184,6 +184,11 @@ PY
     tmp="$(mktemp -d)"
     version="$(cat "${SDK_DIR}/.oas-version")"
     (cd "${SDK_DIR}" && gem build --silent shotstack.gemspec -o "${tmp}/shotstack.gem")
+    stray="$(gem spec "${tmp}/shotstack.gem" files | grep '^- ' | grep -vE '^- (lib/|README\.md$)' || true)"
+    if [ -n "${stray}" ]; then
+      echo "✗ Gem packs files outside lib/: $(echo "${stray}" | head -3 | tr '\n' ' ')"
+      exit 1
+    fi
     GEM_HOME="${tmp}/gems" gem install --silent "${tmp}/shotstack.gem"
     if ! GEM_HOME="${tmp}/gems" gem list shotstack | grep -q "(${version})"; then
       echo "✗ Gem is not version ${version}: $(GEM_HOME="${tmp}/gems" gem list shotstack)"
