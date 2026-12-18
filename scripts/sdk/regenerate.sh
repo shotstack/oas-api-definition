@@ -13,6 +13,13 @@ SDK_VERSION="${4:-${OAS_VERSION}}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OAS_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+# The SDK is labelled, merged and published as this version: it must be the spec being generated.
+SPEC_VERSION="$(node -p "require('${OAS_ROOT}/package.json').version")"
+if [ "${OAS_VERSION}" != "${SPEC_VERSION}" ]; then
+  echo "✗ Asked for ${OAS_VERSION}, but the spec checked out is ${SPEC_VERSION}"
+  exit 1
+fi
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
