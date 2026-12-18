@@ -180,13 +180,41 @@ PY
       echo "✗ ${ruby_errors} Ruby syntax errors found"
       exit 1
     fi
-    echo "→ Import check..."
-    cd "${SDK_DIR}"
-    if [ -f "Gemfile" ] || [ -f "shotstack.gemspec" ]; then
-      bundle install --quiet 2>/dev/null || true
-      ruby -e "require_relative 'lib/shotstack'; puts 'Module loaded: Shotstack'" 2>/dev/null || \
-        echo "  (Skipping require check — gem deps may not be available)"
+    echo "→ Install check (built gem, empty GEM_HOME)..."
+    tmp="$(mktemp -d)"
+    version="$(cat "${SDK_DIR}/.oas-version")"
+    (cd "${SDK_DIR}" && gem build --silent shotstack.gemspec -o "${tmp}/shotstack.gem")
+    stray="$(gem spec "${tmp}/shotstack.gem" files | grep '^- ' | grep -vE '^- (lib/|README\.md$)' || true)"
+    if [ -n "${stray}" ]; then
+      echo "✗ Gem packs files outside lib/: $(echo "${stray}" | head -3 | tr '\n' ' ')"
+      exit 1
     fi
+    GEM_HOME="${tmp}/gems" gem install --silent "${tmp}/shotstack.gem"
+    if ! GEM_HOME="${tmp}/gems" gem list shotstack | grep -q "(${version})"; then
+      echo "✗ Gem is not version ${version}: $(GEM_HOME="${tmp}/gems" gem list shotstack)"
+      exit 1
+    fi
+    cd "${tmp}"
+    GEM_HOME="${tmp}/gems" GEM_PATH="${tmp}/gems" ruby - <<'RUBY'
+require "json"
+require "shotstack"
+
+asset = Shotstack::VideoAsset.new(type: "video", src: "https://example.com/a.mp4")
+edit = Shotstack::Edit.new(
+  timeline: Shotstack::Timeline.new(tracks: [Shotstack::Track.new(clips: [Shotstack::Clip.new(asset: asset, start: 0, length: 5)])]),
+  output: Shotstack::Output.new(format: "mp4", resolution: "sd")
+)
+json = edit.to_hash.to_json
+abort("Edit serialised without its asset type: #{json}") unless json.include?('"type":"video"')
+
+render = Shotstack::RenderResponse.build_from_hash(JSON.parse(File.read(ENV.fetch("RENDER_FIXTURE"))))
+abort("Render response did not deserialise") unless render.response.id == "2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7"
+tracks = render.response.data.timeline.tracks
+timings = [tracks[0].clips[0].length, tracks[1].clips[1].start, tracks[2].clips[0].length]
+abort("Clip timings lost: #{timings.inspect}") unless timings == [4, 11.5, "end"]
+puts "Edit: #{json}"
+RUBY
+    rm -rf "${tmp}"
     echo "✓ Ruby smoke tests passed"
     ;;
 
