@@ -39,14 +39,10 @@ elif [ "${LANGUAGE}" = "php" ]; then
   cp -r ${GENERATED_DIR}/src/* src/
   cp ${GENERATED_DIR}/composer.json composer.json
 elif [ "${LANGUAGE}" = "python" ]; then
-  rm -rf shotstack_sdk/api/ shotstack_sdk/model/ shotstack_sdk/models/
-  cp -r ${GENERATED_DIR}/shotstack_sdk/* shotstack_sdk/
-  # Generator v5.4.0 outputs to models/ but SDK expects model/
-  if [ -d shotstack_sdk/models ] && [ ! -d shotstack_sdk/model ]; then
-    mv shotstack_sdk/models shotstack_sdk/model
-    mkdir -p shotstack_sdk/models
-    echo "from shotstack_sdk.model import *" > shotstack_sdk/models/__init__.py
-  fi
+  rm -rf shotstack_sdk/
+  cp -r ${GENERATED_DIR}/shotstack_sdk shotstack_sdk
+  cp ${GENERATED_DIR}/setup.py ${GENERATED_DIR}/requirements.txt .
+  [ -f ${GENERATED_DIR}/setup.cfg ] && cp ${GENERATED_DIR}/setup.cfg setup.cfg
 elif [ "${LANGUAGE}" = "ruby" ]; then
   rm -rf lib/shotstack/api/ lib/shotstack/models/
   cp -r ${GENERATED_DIR}/lib/shotstack/* lib/shotstack/

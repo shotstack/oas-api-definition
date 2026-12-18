@@ -108,10 +108,58 @@ PHP
       echo "✗ ${py_errors} Python syntax errors found"
       exit 1
     fi
-    echo "→ Import check..."
-    cd "${SDK_DIR}"
-    python3 -c "import shotstack_sdk; print('Modules:', dir(shotstack_sdk))" 2>/dev/null || \
-      echo "  (Skipping import check — dependencies may not be available)"
+    echo "→ Install check (built wheel, empty virtualenv)..."
+    tmp="$(mktemp -d)"
+    version="$(cat "${SDK_DIR}/.oas-version")"
+    # Builds the sdist, then the wheel from it, as a release does.
+    uv build --quiet -o "${tmp}/dist" "${SDK_DIR}"
+    if ! ls "${tmp}/dist/shotstack_sdk-${version}-"*.whl >/dev/null 2>&1; then
+      echo "✗ Wheel is not version ${version}: $(ls "${tmp}/dist")"
+      exit 1
+    fi
+    uv venv --quiet "${tmp}/venv"
+    VIRTUAL_ENV="${tmp}/venv" uv pip install --quiet "${tmp}/dist/"*.whl
+    cd "${tmp}"
+    "${tmp}/venv/bin/python" -I - <<'PY'
+import json
+import os
+
+from shotstack_sdk.api.edit_api import EditApi  # noqa: F401  (the API module must import)
+from shotstack_sdk.api_client import ApiClient
+from shotstack_sdk.model.clip import Clip
+from shotstack_sdk.model.edit import Edit
+from shotstack_sdk.model.output import Output
+from shotstack_sdk.model.render_response import RenderResponse
+from shotstack_sdk.model.timeline import Timeline
+from shotstack_sdk.model.track import Track
+from shotstack_sdk.model.video_asset import VideoAsset
+
+asset = VideoAsset(type="video", src="https://example.com/a.mp4")
+edit = Edit(
+    timeline=Timeline(tracks=[Track(clips=[Clip(asset=asset, start=0.0, length=5.0)])]),
+    output=Output(format="mp4", resolution="sd"),
+)
+serialised = json.dumps(ApiClient().sanitize_for_serialization(edit))
+assert '"type": "video"' in serialised, serialised
+
+# Merge-field placeholders stand in for numbers in templates. trim accepts only numbers in the spec.
+VideoAsset(type="video", src="https://example.com/a.mp4", trim="{{ TRIM }}")
+
+
+class Response:
+    data = open(os.environ["RENDER_FIXTURE"]).read()
+
+
+render = ApiClient().deserialize(Response(), (RenderResponse,), True)
+assert render.response.id == "2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7", render
+
+# Leftovers from another generator version must not ship.
+package = os.path.dirname(__import__("shotstack_sdk").__file__)
+stale = [f for f in os.listdir(package) if f.endswith(".py") and "pydantic" in open(os.path.join(package, f)).read()]
+assert not stale, f"modules from another generator: {stale}"
+print("Edit:", serialised)
+PY
+    rm -rf "${tmp}"
     echo "✓ Python smoke tests passed"
     ;;
 
