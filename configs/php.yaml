@@ -1,1 +1,2 @@
 templateDir: templates/php
+invokerPackage: 'Shotstack\Client'

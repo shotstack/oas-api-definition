@@ -495,6 +495,11 @@ class ObjectSerializer
             }
             return $data;
         } else {
+            // A union of scalars, such as a clip's start or length, generates a model with no properties.
+            if (is_scalar($data) && empty($class::openAPITypes())) {
+                return $data;
+            }
+
             $data = is_string($data) ? json_decode($data) : $data;
 
             if (is_array($data)) {

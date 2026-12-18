@@ -37,6 +37,7 @@ if [ "${LANGUAGE}" = "node" ] || [ "${LANGUAGE}" = "typescript" ]; then
 elif [ "${LANGUAGE}" = "php" ]; then
   rm -rf src/Api/ src/Model/ src/ApiException.php src/Configuration.php src/HeaderSelector.php src/ObjectSerializer.php
   cp -r ${GENERATED_DIR}/src/* src/
+  cp ${GENERATED_DIR}/composer.json composer.json
 elif [ "${LANGUAGE}" = "python" ]; then
   rm -rf shotstack_sdk/api/ shotstack_sdk/model/ shotstack_sdk/models/
   cp -r ${GENERATED_DIR}/shotstack_sdk/* shotstack_sdk/
