@@ -8,11 +8,13 @@
                 success: true
                 message: OK
                 response:
-                  status: rendering
+                  status: done
                   id: 2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7
                   owner: 5ca6hu7s9k
-                  url: >-
-                    https://shotstack-api-v1-output.s3-ap-southeast-2.amazonaws.com/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
+                  url: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
+                  poster: null
+                  thumbnail: null
+                  expires: "2020-10-30T10:42:39.168Z"
                   data:
                     timeline:
                       background: '#000000'
@@ -73,7 +75,7 @@
               schema:
                 $ref: "../schemas/responses/renderresponse.yaml#/RenderResponse"
       description: |
-        Get the rendering status, temporary asset url and details of a render by ID.
+        Get the render status, hosted media links, expiry and render details by ID.
 
         **Base URL:** <a href="#">https://api.shotstack.io/edit/{version}</a>
       operationId: getRender

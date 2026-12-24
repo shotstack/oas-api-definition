@@ -31,6 +31,13 @@
           description: The asset file name.
           type: string
           example: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
+        expires:
+          description: >-
+            The scheduled deletion time for the hosted asset. The asset is deleted within seconds of this time.
+            The field is omitted when the asset is kept.
+          type: string
+          format: date-time
+          example: "2021-06-30T10:42:30.168Z"
         status:
           description: >-
             The status of the asset.

@@ -52,22 +52,31 @@
           example: 9433.44
         url:
           description: >-
-            A temporary download link to the final asset. This will only be available if status is done. By default all
-            assets are also copied to the [Shotstack hosting and CDN](https://shotstack.io/docs/guide/serving-assets/hosting/)
-            destination, where they stay until you delete them. Serve the asset to your users from its CDN URL,
-            `https://cdn.shotstack.io/au/{version}/{owner}/{id}.{format}`, not from this link, which expires after 24 hours.
+            The CDN URL of the hosted render. Returned when the status is `done`.
+            The value is `null` once the file reaches its scheduled deletion time.
           type: string
-          example: https://shotstack-api-v1-output.s3-ap-southeast-2.amazonaws.com/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
+          nullable: true
+          example: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
         poster:
-          description: The URL of the poster image if requested. This will only be available if status is done.
+          description: >-
+            The CDN URL of the hosted poster image. Returned when the status is `done`.
+            The value is `null` if no poster was requested or the file has reached its scheduled deletion time.
           type: string
           nullable: true
-          example: https://shotstack-api-v1-output.s3-ap-southeast-2.amazonaws.com/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7-poster.jpg
+          example: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7-poster.jpg
         thumbnail:
-          description: The URL of the thumbnail image if requested. This will only be available if status is done.
+          description: >-
+            The CDN URL of the hosted thumbnail image. Returned when the status is `done`.
+            The value is `null` if no thumbnail was requested or the file has reached its scheduled deletion time.
           type: string
           nullable: true
-          example: https://shotstack-api-v1-output.s3-ap-southeast-2.amazonaws.com/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7-thumb.jpg
+          example: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7-thumb.jpg
+        expires:
+          description: The scheduled deletion time for the hosted render files. The value is `null` when the files are kept.
+          type: string
+          format: date-time
+          nullable: true
+          example: "2020-10-30T10:42:39.168Z"
         data:
           description: The timeline and output data to be rendered.
           $ref: "../edit.yaml#/Edit"
