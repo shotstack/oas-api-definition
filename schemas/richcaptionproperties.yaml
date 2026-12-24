@@ -116,7 +116,8 @@ RichCaptionFont:
   properties:
     family:
       description: >-
-        The font family name. This must be the Family name embedded in the font, i.e. "Roboto".
+        The font family name embedded in the font, i.e. "Roboto". To pick one style when several loaded fonts share
+        a family name, use the PostScript name, i.e. "Roboto-Bold".
       type: string
       example: "Roboto"
       default: "Roboto"

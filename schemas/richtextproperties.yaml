@@ -3,7 +3,8 @@ RichTextFont:
   properties:
     family:
       description: >-
-        The font family name. This must be the Family name embedded in the font, i.e. "Open Sans".
+        The font family name embedded in the font, i.e. "Open Sans". To pick one style when several loaded fonts share
+        a family name, use the PostScript name, i.e. "OpenSans-Bold".
       type: string
       example: "Open Sans"
       default: "Open Sans"
