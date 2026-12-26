@@ -8,10 +8,9 @@
         including 3rd party destinations.
 
 
-        By default all ingested and generated assets are automatically sent to the [Shotstack hosting
-        destination](https://shotstack.io/docs/guide/serving-assets/hosting/). You can
-        [opt-out](https://shotstack.io/docs/guide/serving-assets/self-host/) from by setting the Shotstack destination
-        **exclude** property to **true**.
+        By default files rendered by the Edit API are sent to the Shotstack hosting destination. Set **exclude** to
+        **true** to opt out. Ingest files stay in Ingest storage and are copied only to the destinations listed in the
+        request.
       discriminator:
         propertyName: destinations
       anyOf:
