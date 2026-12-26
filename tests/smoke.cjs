@@ -105,6 +105,33 @@ async function run() {
 
   const zodCjs = require(path.join(distDir, "zod/zod.gen.cjs"));
 
+  check("Parse render concurrency API envelope", () => {
+    const response = {
+      success: true,
+      message: "OK",
+      response: { active: 2, queued: 5, concurrencyLimit: null, queueLimit: null, enforced: false },
+    };
+    assert.deepStrictEqual(zodCjs.getRenderConcurrencyResponse.parse(response), response);
+  });
+
+  check("Render queue limit responses are removed", () => {
+    const api = JSON.parse(fs.readFileSync(path.join(distDir, "api.bundled.json"), "utf8"));
+    for (const endpoint of ["/render", "/templates/render"]) {
+      assert.notStrictEqual(api.paths[endpoint].post.responses["429"]?.description, "The render queue has reached the account limit.");
+      assert.ok(api.paths[endpoint].post.responses["201"]);
+      assert.ok(api.paths[endpoint].post.responses["503"]);
+    }
+    const queueLimit = api.paths["/render/concurrency"].get.responses["200"].content["application/json"].schema.properties.response.properties.queueLimit;
+    assert.strictEqual(queueLimit.nullable, true);
+    assert.match(queueLimit.description, /always null/i);
+    assert.deepStrictEqual(api.paths["/render/concurrency"].get.responses["503"].content["application/json"].example, {
+      success: false,
+      message: "Service Unavailable",
+      response: { error: "Failed to load account information" },
+    });
+    assert.match(api.paths["/render"].post.responses["503"].description, /temporarily unavailable.*retry/i);
+  });
+
   check("Generation quotes replace catalogue pricing", () => {
     const body = { asset: { type: "image", model: "gpt-image-2.5-sunburst-edit", prompt: "Change colour", options: { imageUrls: ["https://example.com/source.png"] } }, length: 5 };
     assert.deepStrictEqual(zodCjs.postGenerateQuoteRequest.parse({ body }).body, body);

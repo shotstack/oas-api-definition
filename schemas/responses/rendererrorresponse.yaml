@@ -1,0 +1,21 @@
+    RenderUnavailableResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Service Unavailable
+        response:
+          type: object
+          properties:
+            error:
+              type: string
+              example: Render queue is temporarily busy. Retry the request.
+          required:
+            - error
+      required:
+        - success
+        - message
+        - response

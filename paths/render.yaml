@@ -6,6 +6,12 @@
             application/json:
               schema:
                 $ref: "../schemas/responses/queuedresponse.yaml#/QueuedResponse"
+        "503":
+          description: The render service is temporarily unavailable. Retry the request.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/responses/rendererrorresponse.yaml#/RenderUnavailableResponse"
       description: |
         Queue and render the contents of an [Edit](#tocs_edit) as a video, image or audio file.
 
@@ -15,6 +21,8 @@
         3. **Preprocessing**: Video assets are automatically processed to fix compatibility issues
         4. **Rendering**: The timeline is rendered using the processed assets
         5. **Output**: The final media file is generated and stored
+
+        When the account concurrency limit is reached, the render request is accepted and queued in first-in-first-out order.
 
         **Video Preprocessing:**
         Video assets undergo automatic preprocessing to ensure compatibility. You can force 
