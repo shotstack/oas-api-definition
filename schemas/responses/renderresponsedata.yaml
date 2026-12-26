@@ -58,6 +58,13 @@
             `https://cdn.shotstack.io/au/{version}/{owner}/{id}.{format}`, not from this link, which expires after 24 hours.
           type: string
           example: https://shotstack-api-v1-output.s3-ap-southeast-2.amazonaws.com/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
+        cdnUrl:
+          description: >-
+            The permanent hosted copy of the primary output. This will only be available if status is done,
+            Shotstack hosting is enabled and the hosted copy is ready. It is absent otherwise.
+          type: string
+          format: uri
+          example: https://cdn.shotstack.io/au/v1/5ca6hu7s9k/2abd5c11-0f3d-4c6d-ba20-235fc9b8e8b7.mp4
         poster:
           description: The URL of the poster image if requested. This will only be available if status is done.
           type: string
