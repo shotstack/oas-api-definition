@@ -585,6 +585,18 @@ async function run() {
     assertRejected(result, (i) => i.code === "unrecognized_keys" && i.keys.includes("src"), "unrecognized key 'src'");
   });
 
+  console.log("\n--- Blend modes ---\n");
+
+  check("Parse clip with each blend mode", () => {
+    const modes = "normal multiply screen overlay darken lighten color-dodge color-burn hard-light soft-light difference exclusion plus-lighter";
+    for (const blendMode of modes.split(" ")) assert.strictEqual(zodCjs.clipSchema.parse({ ...baseClip, blendMode }).blendMode, blendMode);
+  });
+
+  check("REJECT unknown blend mode", () => {
+    const result = zodCjs.clipSchema.safeParse({ ...baseClip, blendMode: "colorDodge" });
+    assertRejected(result, (i) => i.path.join(".") === "blendMode", "an unknown blend mode");
+  });
+
   console.log("\n--- Deprecation markers in bundled spec ---\n");
 
   const bundledSpec = JSON.parse(
