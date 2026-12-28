@@ -11,8 +11,9 @@
           example: shotstack
         exclude:
           description: >-
-            Set to `true` to have the file deleted 24 hours after the render is done. The render status `url` is the
-            CDN link for those 24 hours.
+            For Edit API renders, setting this to `true` opts out of permanent hosting. The file is
+            deleted 24 hours after the render is done. The render status `url` is the CDN link for those 24 hours.
+            For Ingest API sources and Serve API transfers, setting this to `true` opts out of Shotstack hosting.
           type: boolean
           example: false
         options:
