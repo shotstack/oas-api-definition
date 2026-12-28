@@ -1,3 +1,10 @@
+# [1.29.0](https://github.com/shotstack/oas-api-definition/compare/v1.28.1...v1.29.0) (2026-12-28)
+
+
+### Features
+
+* document Google Drive link sharing behavior ([d121b5d](https://github.com/shotstack/oas-api-definition/commit/d121b5dd7e17ca3e9a65e813a275128de3697f54))
+
 ## [1.28.1](https://github.com/shotstack/oas-api-definition/compare/v1.28.0...v1.28.1) (2026-12-01)
 
 
