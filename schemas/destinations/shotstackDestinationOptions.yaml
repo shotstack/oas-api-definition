@@ -1,0 +1,11 @@
+    ShotstackDestinationOptions:
+      type: object
+      properties:
+        ttl:
+          description: >-
+            Applies only to Edit API renders. Delete the hosted file this many seconds after the render is done.
+            Deletion is strict, including when a transfer to another destination has not finished.
+            This option cannot be combined with `exclude: true`.
+          type: integer
+          minimum: 1
+          maximum: 31536000
