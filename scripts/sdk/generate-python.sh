@@ -17,16 +17,12 @@ OAS_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 CONFIGS_DIR="${OAS_ROOT}/configs"
 TEMPLATES_DIR="${OAS_ROOT}/templates/python"
 
-PYTHON_GENERATOR_VERSION="5.4.0"
-
 echo "Generating Python SDK v${VERSION} from ${SPEC_FILE}..."
-echo "Using openapi-generator v${PYTHON_GENERATOR_VERSION} (Python requires legacy version)"
 
-npx @openapitools/openapi-generator-cli version-manager set "${PYTHON_GENERATOR_VERSION}"
-
-# cd to OAS root for consistent working directory
+# The generator version comes from its own config file: the openapitools.json in
+# the working directory pins the version every other language uses.
 cd "${OAS_ROOT}"
-npx @openapitools/openapi-generator-cli generate \
+npx @openapitools/openapi-generator-cli --openapitools "${CONFIGS_DIR}/openapitools-python.json" generate \
   -i "${SPEC_FILE}" \
   -g python \
   -c "${CONFIGS_DIR}/python.yaml" \

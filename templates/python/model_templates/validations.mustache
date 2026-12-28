@@ -23,8 +23,9 @@
             {{#exclusiveMinimum}}'exclusive_minimum'{{/exclusiveMinimum}}'inclusive_minimum': {{minimum}},
 {{/minimum}}
 {{#pattern}}
+{{! Generator 5.4.0 drops backslashes from x-regex (\S becomes S/), so strip the /…/ delimiters from the raw pattern instead. }}
             'regex': {
-                'pattern': r'{{{vendorExtensions.x-regex}}}',  # noqa: E501{{#vendorExtensions.x-modifiers}}
+                'pattern': r'{{{pattern}}}'[1:-1],  # noqa: E501{{#vendorExtensions.x-modifiers}}
                 {{#-first}}'flags': (re.{{.}}{{/-first}}{{^-first}}          re.{{.}}{{/-first}}{{^-last}} | {{/-last}}{{#-last}}){{/-last}}{{/vendorExtensions.x-modifiers}}
             },
 {{/pattern}}

@@ -1,3 +1,24 @@
+# [1.29.0](https://github.com/shotstack/oas-api-definition/compare/v1.28.1...v1.29.0) (2026-12-28)
+
+
+### Features
+
+* document Google Drive link sharing behavior ([d121b5d](https://github.com/shotstack/oas-api-definition/commit/d121b5dd7e17ca3e9a65e813a275128de3697f54))
+
+## [1.28.1](https://github.com/shotstack/oas-api-definition/compare/v1.28.0...v1.28.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* drop the YouTube destination's guide link ([#180](https://github.com/shotstack/oas-api-definition/issues/180)) ([2c0cc76](https://github.com/shotstack/oas-api-definition/commit/2c0cc76c8022d24e61fa6b28dae4302847578354))
+
+# [1.28.0](https://github.com/shotstack/oas-api-definition/compare/v1.27.0...v1.28.0) (2026-12-01)
+
+
+### Features
+
+* add YouTube destination ([07e42b5](https://github.com/shotstack/oas-api-definition/commit/07e42b540a05c2c511d487f382cc73e94a643ceb))
+
 # [1.28.0-beta.1](https://github.com/shotstack/oas-api-definition/compare/v1.27.0...v1.28.0-beta.1) (2026-11-19)
 
 
