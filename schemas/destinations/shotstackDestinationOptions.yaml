@@ -1,0 +1,10 @@
+    ShotstackDestinationOptions:
+      type: object
+      properties:
+        ttl:
+          description: >-
+            Delete the hosted file this many seconds after the render is done. Deletion is strict, including when a
+            transfer to another destination has not finished.
+          type: integer
+          minimum: 1
+          maximum: 31536000

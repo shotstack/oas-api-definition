@@ -346,6 +346,9 @@ components:
     ShotstackDestination:
       $ref: "./schemas/destinations/shotstackDestination.yaml#/ShotstackDestination"
 
+    ShotstackDestinationOptions:
+      $ref: "./schemas/destinations/shotstackDestinationOptions.yaml#/ShotstackDestinationOptions"
+
     MuxDestination:
       $ref: "./schemas/destinations/muxDestination.yaml#/MuxDestination"
 
