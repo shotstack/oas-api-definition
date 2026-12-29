@@ -571,6 +571,20 @@ async function run() {
     assert.strictEqual(result.filters, undefined);
   });
 
+  console.log("\n--- Adjustment layers ---\n");
+
+  const adjustmentClip = { asset: { type: "adjustment" }, start: 0, length: 5 };
+
+  check("Parse adjustment clip with filters, opacity keyframes and scale", () => {
+    const clip = { ...adjustmentClip, filters: [{ type: "blur", value: 10 }], opacity: [{ from: 0, to: 1, start: 0, length: 1 }], scale: 1.2 };
+    assert.deepStrictEqual(zodCjs.clipSchema.parse(clip), clip);
+  });
+
+  check("REJECT adjustment asset with a src", () => {
+    const result = zodCjs.clipSchema.safeParse({ ...adjustmentClip, asset: { type: "adjustment", src: "https://example.com/a.png" } });
+    assertRejected(result, (i) => i.code === "unrecognized_keys" && i.keys.includes("src"), "unrecognized key 'src'");
+  });
+
   console.log("\n--- Deprecation markers in bundled spec ---\n");
 
   const bundledSpec = JSON.parse(
