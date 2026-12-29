@@ -1,5 +1,6 @@
 EffectFilter:
   description: >-
+    **Beta: this may still change.**
     Gives the clip a ready-made look. It has no properties other than `type` and cannot be animated. For a lighter
     version of a look, use it on a clip with an `adjustment` asset and lower the `opacity` of that clip.
   type: object
