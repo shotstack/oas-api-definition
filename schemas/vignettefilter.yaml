@@ -1,5 +1,6 @@
 VignetteFilter:
   description: >-
+    **Beta: this may still change.**
     Darkens the clip towards its edges and corners.
   type: object
   additionalProperties: false

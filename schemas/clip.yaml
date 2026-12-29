@@ -204,6 +204,7 @@
             $ref: "./filter.yaml#/Filter"
         blendMode:
           description: >-
+            **Beta: this may still change.**
             How the colors of the Clip mix with the tracks below it. The values are the same as the CSS `mix-blend-mode`
             property.
             <ul>
