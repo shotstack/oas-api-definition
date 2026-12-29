@@ -97,6 +97,7 @@ const newFilterSchema = `export const filterFilterSchema = z.discriminatedUnion(
   pixelatefilterPixelateFilterSchema,
   rgbsplitfilterRgbSplitFilterSchema,
   negativefilterNegativeFilterSchema,
+  vignettefilterVignetteFilterSchema,
   effectfilterEffectFilterSchema,
 ]);`;
 

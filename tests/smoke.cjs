@@ -543,6 +543,7 @@ async function run() {
     ["pixelate", "value", 0, 1],
     ["rgbSplit", "x", -1, 1],
     ["rgbSplit", "y", -1, 1],
+    ["vignette", "value", 0, 1],
   ];
   const parses = (type, field, n) => zodCjs.clipSchema.safeParse(filterClip([{ type, [field]: n }])).success;
 
