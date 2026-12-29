@@ -207,6 +207,9 @@ components:
     SvgAsset:
       $ref: "./schemas/svgasset.yaml#/SvgAsset"
 
+    AdjustmentAsset:
+      $ref: "./schemas/adjustmentasset.yaml#/AdjustmentAsset"
+
 
     Transition:
       $ref: "./schemas/transition.yaml#/Transition"
