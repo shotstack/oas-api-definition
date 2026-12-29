@@ -496,7 +496,7 @@ async function run() {
   });
 
   check("REJECT filter with unknown type", () => {
-    const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "sepia", value: 1 }]));
+    const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "unknown", value: 1 }]));
     assertRejected(result, (i) => i.note === "No matching discriminator" && i.path.join(".") === "filters.0.type", "no matching filter type");
   });
 
@@ -512,6 +512,16 @@ async function run() {
 
   check("REJECT negative filter with a value", () => {
     const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "negative", value: 1 }]));
+    assertRejected(result, (i) => i.code === "unrecognized_keys" && i.keys.includes("value"), "unrecognized key 'value'");
+  });
+
+  check("Parse every effect filter", () => {
+    const filters = ["dusk", "faded", "mono", "noir", "sepia", "silver"].map((type) => ({ type }));
+    assert.deepStrictEqual(zodCjs.clipSchema.parse(filterClip(filters)).filters, filters);
+  });
+
+  check("REJECT effect filter with a value", () => {
+    const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "mono", value: 1 }]));
     assertRejected(result, (i) => i.code === "unrecognized_keys" && i.keys.includes("value"), "unrecognized key 'value'");
   });
 
