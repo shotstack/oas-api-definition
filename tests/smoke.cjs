@@ -597,6 +597,18 @@ async function run() {
     assertRejected(result, (i) => i.path.join(".") === "blendMode", "an unknown blend mode");
   });
 
+  console.log("\n--- Transition lengths ---\n");
+
+  check("Parse transition with inLength and outLength", () => {
+    const transition = { in: "fade", inLength: 0.5, out: "slideLeftSlow", outLength: 3 };
+    assert.deepStrictEqual(zodCjs.clipSchema.parse({ ...baseClip, transition }).transition, transition);
+  });
+
+  check("REJECT transition shorter than 0.1 seconds", () => {
+    const result = zodCjs.clipSchema.safeParse({ ...baseClip, transition: { in: "fade", inLength: 0 } });
+    assertRejected(result, (i) => i.code === "too_small" && i.path.join(".") === "transition.inLength", "a length below 0.1");
+  });
+
   console.log("\n--- Deprecation markers in bundled spec ---\n");
 
   const bundledSpec = JSON.parse(
