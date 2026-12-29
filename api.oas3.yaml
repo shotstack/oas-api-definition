@@ -325,6 +325,9 @@ components:
     NegativeFilter:
       $ref: "./schemas/negativefilter.yaml#/NegativeFilter"
 
+    EffectFilter:
+      $ref: "./schemas/effectfilter.yaml#/EffectFilter"
+
     MergeField:
       $ref: "./schemas/mergefield.yaml#/MergeField"
 
