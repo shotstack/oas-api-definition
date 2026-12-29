@@ -325,6 +325,9 @@ components:
     NegativeFilter:
       $ref: "./schemas/negativefilter.yaml#/NegativeFilter"
 
+    VignetteFilter:
+      $ref: "./schemas/vignettefilter.yaml#/VignetteFilter"
+
     EffectFilter:
       $ref: "./schemas/effectfilter.yaml#/EffectFilter"
 
