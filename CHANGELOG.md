@@ -1,3 +1,14 @@
+# [1.28.0-beta.2](https://github.com/shotstack/oas-api-definition/compare/v1.28.0-beta.1...v1.28.0-beta.2) (2026-12-29)
+
+
+### Features
+
+* add a vignette to clip filters ([#202](https://github.com/shotstack/oas-api-definition/issues/202)) ([9b2810d](https://github.com/shotstack/oas-api-definition/commit/9b2810de2a4536a808b00a071725500d779aab73))
+* add an adjustment asset ([#198](https://github.com/shotstack/oas-api-definition/issues/198)) ([411b366](https://github.com/shotstack/oas-api-definition/commit/411b3662071c318f8b0d9684151efab48adb4fe4))
+* add blendMode to clips ([#199](https://github.com/shotstack/oas-api-definition/issues/199)) ([6115483](https://github.com/shotstack/oas-api-definition/commit/611548356cb73a7464055149f260b4971c36870e))
+* add inLength and outLength to transitions ([#200](https://github.com/shotstack/oas-api-definition/issues/200)) ([f839300](https://github.com/shotstack/oas-api-definition/commit/f839300d60df928999d79f37910d8f52e4dcd1aa))
+* add ready-made looks to clip filters ([#201](https://github.com/shotstack/oas-api-definition/issues/201)) ([bc24863](https://github.com/shotstack/oas-api-definition/commit/bc2486350aec1069db96c64401bc84461f62d883))
+
 # [1.29.0](https://github.com/shotstack/oas-api-definition/compare/v1.28.1...v1.29.0) (2026-12-28)
 
 
