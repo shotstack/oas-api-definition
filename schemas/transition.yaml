@@ -185,5 +185,21 @@
             - shuffleTopLeftFast
             - zoom
           type: string
+        inLength:
+          description: >-
+            **Beta: this may still change.**
+            How long the transition in takes, in seconds. Replaces the speed set by the transition name, and is limited to
+            the length of the Clip.
+          type: number
+          minimum: 0.1
+          example: 0.5
+        outLength:
+          description: >-
+            **Beta: this may still change.**
+            How long the transition out takes, in seconds. Replaces the speed set by the transition name, and is limited to
+            the length of the Clip.
+          type: number
+          minimum: 0.1
+          example: 0.5
       additionalProperties: false
       type: object

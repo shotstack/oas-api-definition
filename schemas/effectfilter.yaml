@@ -1,0 +1,29 @@
+EffectFilter:
+  description: >-
+    **Beta: this may still change.**
+    Gives the clip a ready-made look. It has no properties other than `type` and cannot be animated. For a lighter
+    version of a look, use it on a clip with an `adjustment` asset and lower the `opacity` of that clip.
+  type: object
+  additionalProperties: false
+  properties:
+    type:
+      description: >-
+        The look to apply.
+        <ul>
+          <li>`dusk` - muted color with plum shadows</li>
+          <li>`faded` - washed-out color with deep blacks</li>
+          <li>`mono` - neutral black and white</li>
+          <li>`noir` - black and white with strong contrast</li>
+          <li>`sepia` - warm, brown-toned black and white</li>
+          <li>`silver` - soft black and white with gray in place of black</li>
+        </ul>
+      type: string
+      enum:
+        - dusk
+        - faded
+        - mono
+        - noir
+        - sepia
+        - silver
+  required:
+    - type

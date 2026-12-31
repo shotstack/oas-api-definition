@@ -496,7 +496,7 @@ async function run() {
   });
 
   check("REJECT filter with unknown type", () => {
-    const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "sepia", value: 1 }]));
+    const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "unknown", value: 1 }]));
     assertRejected(result, (i) => i.note === "No matching discriminator" && i.path.join(".") === "filters.0.type", "no matching filter type");
   });
 
@@ -512,6 +512,16 @@ async function run() {
 
   check("REJECT negative filter with a value", () => {
     const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "negative", value: 1 }]));
+    assertRejected(result, (i) => i.code === "unrecognized_keys" && i.keys.includes("value"), "unrecognized key 'value'");
+  });
+
+  check("Parse every effect filter", () => {
+    const filters = ["dusk", "faded", "mono", "noir", "sepia", "silver"].map((type) => ({ type }));
+    assert.deepStrictEqual(zodCjs.clipSchema.parse(filterClip(filters)).filters, filters);
+  });
+
+  check("REJECT effect filter with a value", () => {
+    const result = zodCjs.clipSchema.safeParse(filterClip([{ type: "mono", value: 1 }]));
     assertRejected(result, (i) => i.code === "unrecognized_keys" && i.keys.includes("value"), "unrecognized key 'value'");
   });
 
@@ -533,6 +543,7 @@ async function run() {
     ["pixelate", "value", 0, 1],
     ["rgbSplit", "x", -1, 1],
     ["rgbSplit", "y", -1, 1],
+    ["vignette", "value", 0, 1],
   ];
   const parses = (type, field, n) => zodCjs.clipSchema.safeParse(filterClip([{ type, [field]: n }])).success;
 
@@ -569,6 +580,44 @@ async function run() {
     const result = zodCjs.clipSchema.parse({ ...baseClip, filter: "boost" });
     assert.strictEqual(result.filter, "boost");
     assert.strictEqual(result.filters, undefined);
+  });
+
+  console.log("\n--- Adjustment layers ---\n");
+
+  const adjustmentClip = { asset: { type: "adjustment" }, start: 0, length: 5 };
+
+  check("Parse adjustment clip with filters, opacity keyframes and scale", () => {
+    const clip = { ...adjustmentClip, filters: [{ type: "blur", value: 10 }], opacity: [{ from: 0, to: 1, start: 0, length: 1 }], scale: 1.2 };
+    assert.deepStrictEqual(zodCjs.clipSchema.parse(clip), clip);
+  });
+
+  check("REJECT adjustment asset with a src", () => {
+    const result = zodCjs.clipSchema.safeParse({ ...adjustmentClip, asset: { type: "adjustment", src: "https://example.com/a.png" } });
+    assertRejected(result, (i) => i.code === "unrecognized_keys" && i.keys.includes("src"), "unrecognized key 'src'");
+  });
+
+  console.log("\n--- Blend modes ---\n");
+
+  check("Parse clip with each blend mode", () => {
+    const modes = "normal multiply screen overlay darken lighten color-dodge color-burn hard-light soft-light difference exclusion plus-lighter";
+    for (const blendMode of modes.split(" ")) assert.strictEqual(zodCjs.clipSchema.parse({ ...baseClip, blendMode }).blendMode, blendMode);
+  });
+
+  check("REJECT unknown blend mode", () => {
+    const result = zodCjs.clipSchema.safeParse({ ...baseClip, blendMode: "colorDodge" });
+    assertRejected(result, (i) => i.path.join(".") === "blendMode", "an unknown blend mode");
+  });
+
+  console.log("\n--- Transition lengths ---\n");
+
+  check("Parse transition with inLength and outLength", () => {
+    const transition = { in: "fade", inLength: 0.5, out: "slideLeftSlow", outLength: 3 };
+    assert.deepStrictEqual(zodCjs.clipSchema.parse({ ...baseClip, transition }).transition, transition);
+  });
+
+  check("REJECT transition shorter than 0.1 seconds", () => {
+    const result = zodCjs.clipSchema.safeParse({ ...baseClip, transition: { in: "fade", inLength: 0 } });
+    assertRejected(result, (i) => i.code === "too_small" && i.path.join(".") === "transition.inLength", "a length below 0.1");
   });
 
   console.log("\n--- Deprecation markers in bundled spec ---\n");

@@ -16,6 +16,13 @@ Filter:
       pixelate: '#/components/schemas/PixelateFilter'
       rgbSplit: '#/components/schemas/RgbSplitFilter'
       negative: '#/components/schemas/NegativeFilter'
+      vignette: '#/components/schemas/VignetteFilter'
+      dusk: '#/components/schemas/EffectFilter'
+      faded: '#/components/schemas/EffectFilter'
+      mono: '#/components/schemas/EffectFilter'
+      noir: '#/components/schemas/EffectFilter'
+      sepia: '#/components/schemas/EffectFilter'
+      silver: '#/components/schemas/EffectFilter'
   oneOf:
     - $ref: './brightnessfilter.yaml#/BrightnessFilter'
     - $ref: './contrastfilter.yaml#/ContrastFilter'
@@ -27,4 +34,6 @@ Filter:
     - $ref: './pixelatefilter.yaml#/PixelateFilter'
     - $ref: './rgbsplitfilter.yaml#/RgbSplitFilter'
     - $ref: './negativefilter.yaml#/NegativeFilter'
+    - $ref: './vignettefilter.yaml#/VignetteFilter'
+    - $ref: './effectfilter.yaml#/EffectFilter'
   additionalProperties: false

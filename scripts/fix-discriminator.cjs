@@ -70,6 +70,7 @@ const newAssetSchema = `export const assetAssetSchema = z.discriminatedUnion("ty
   titleassetTitleAssetSchema,
   shapeassetShapeAssetSchema,
   svgassetSvgAssetSchema,
+  adjustmentassetAdjustmentAssetSchema,
   texttoimageassetTextToImageAssetSchema,
   imagetovideoassetImageToVideoAssetSchema,
   texttospeechassetTextToSpeechAssetSchema,
@@ -96,6 +97,8 @@ const newFilterSchema = `export const filterFilterSchema = z.discriminatedUnion(
   pixelatefilterPixelateFilterSchema,
   rgbsplitfilterRgbSplitFilterSchema,
   negativefilterNegativeFilterSchema,
+  vignettefilterVignetteFilterSchema,
+  effectfilterEffectFilterSchema,
 ]);`;
 
 if (filterUnionPattern.test(content)) {
@@ -524,6 +527,7 @@ if (fs.existsSync(zodGenCjsPath)) {
   exports.titleassetTitleAssetSchema,
   exports.shapeassetShapeAssetSchema,
   exports.svgassetSvgAssetSchema,
+  exports.adjustmentassetAdjustmentAssetSchema,
   exports.texttoimageassetTextToImageAssetSchema,
   exports.imagetovideoassetImageToVideoAssetSchema,
   exports.texttospeechassetTextToSpeechAssetSchema,

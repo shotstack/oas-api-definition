@@ -1,0 +1,18 @@
+    AdjustmentAsset:
+      description: >-
+        **Beta: this may still change.**
+        The AdjustmentAsset is an empty layer with no media of its own, like an adjustment layer in a video editor. Its
+        picture is everything on the tracks below it, so one filter on the Clip changes the whole scene. The `filters`,
+        `opacity`, `scale`, `offset`, `transform` and `transition` of the Clip work as they do for any other asset. Tracks
+        above it are not affected.
+      type: object
+      properties:
+        type:
+          description: The type of asset - set to `adjustment` for adjustment layers.
+          type: string
+          enum: ['adjustment']
+          default: adjustment
+          example: adjustment
+      additionalProperties: false
+      required:
+        - type

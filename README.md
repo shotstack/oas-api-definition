@@ -72,7 +72,7 @@ const AnimationWithDirection = richTextAnimationSchema.refine(
 ## Available Schemas
 
 - Edit, Timeline, Track, Clip, Output
-- Assets: VideoAsset, ImageAsset, AudioAsset, HtmlAsset, TextAsset, TitleAsset, LumaAsset, CaptionAsset, ShapeAsset, RichTextAsset
+- Assets: VideoAsset, ImageAsset, AudioAsset, HtmlAsset, TextAsset, TitleAsset, LumaAsset, CaptionAsset, ShapeAsset, RichTextAsset, AdjustmentAsset
 - Destinations: ShotstackDestination, S3Destination, MuxDestination, VimeoDestination, YoutubeDestination, GoogleDriveDestination, GoogleCloudStorageDestination
 - Transforms, Transitions, Fonts, MergeFields, and more
 

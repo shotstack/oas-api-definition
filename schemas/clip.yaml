@@ -202,6 +202,42 @@
           type: array
           items:
             $ref: "./filter.yaml#/Filter"
+        blendMode:
+          description: >-
+            **Beta: this may still change.**
+            How the colors of the Clip mix with the tracks below it. The values are the same as the CSS `mix-blend-mode`
+            property.
+            <ul>
+              <li>`normal` <b>(default)</b> - cover what is below</li>
+              <li>`multiply` - darken, so white disappears</li>
+              <li>`screen` - lighten, so black disappears</li>
+              <li>`overlay` - multiply the dark areas and screen the light areas</li>
+              <li>`darken` - keep the darker color</li>
+              <li>`lighten` - keep the lighter color</li>
+              <li>`color-dodge` - brighten what is below to reflect the Clip</li>
+              <li>`color-burn` - darken what is below to reflect the Clip</li>
+              <li>`hard-light` - like `overlay`, decided by the colors of the Clip</li>
+              <li>`soft-light` - a softer `hard-light`</li>
+              <li>`difference` - subtract the darker color from the lighter one</li>
+              <li>`exclusion` - like `difference` with less contrast</li>
+              <li>`plus-lighter` - add the colors together</li>
+            </ul>
+          type: string
+          enum:
+            - normal
+            - multiply
+            - screen
+            - overlay
+            - darken
+            - lighten
+            - color-dodge
+            - color-burn
+            - hard-light
+            - soft-light
+            - difference
+            - exclusion
+            - plus-lighter
+          example: multiply
         opacity:
           description: >-
             Offset an asset on the horizontal axis (left or right). Use a number or an array of

@@ -207,6 +207,9 @@ components:
     SvgAsset:
       $ref: "./schemas/svgasset.yaml#/SvgAsset"
 
+    AdjustmentAsset:
+      $ref: "./schemas/adjustmentasset.yaml#/AdjustmentAsset"
+
 
     Transition:
       $ref: "./schemas/transition.yaml#/Transition"
@@ -321,6 +324,12 @@ components:
 
     NegativeFilter:
       $ref: "./schemas/negativefilter.yaml#/NegativeFilter"
+
+    VignetteFilter:
+      $ref: "./schemas/vignettefilter.yaml#/VignetteFilter"
+
+    EffectFilter:
+      $ref: "./schemas/effectfilter.yaml#/EffectFilter"
 
     MergeField:
       $ref: "./schemas/mergefield.yaml#/MergeField"
